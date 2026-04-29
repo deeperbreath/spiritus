@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+.vscode/
+.idea/
+
+# Docker
+docker-compose.override.yml
+
+# Build
+dist/
+build/
+*.log

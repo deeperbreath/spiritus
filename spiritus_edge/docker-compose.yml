@@ -1,10 +1,12 @@
 services:
   mosquitto:
     image: eclipse-mosquitto:2
+    environment:
+      MQTT_PORT: ${MQTT_PORT}
     container_name: db-mosquitto
     restart: unless-stopped
     ports:
-      - "8883:8883"
+      - "${MQTT_PORT}:8883"
     volumes:
       - ./mosquitto/config:/mosquitto/config
       - ./mosquitto/certs:/etc/mosquitto/certs:ro
@@ -23,11 +25,11 @@ services:
       MQTT_HOST: mosquitto
       MQTT_PORT: 8883
       MQTT_CA_PATH: /app/certs/ca.crt
-      POSTGRES_HOST: your-existing-postgres-host
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: deeperbreath
-      POSTGRES_USER: deeperbreath_app
-      POSTGRES_PASSWORD: change_this
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - ./mosquitto/certs/ca.crt:/app/certs/ca.crt:ro
     networks:
@@ -39,8 +41,8 @@ services:
     restart: unless-stopped
     command: start-dev
     environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: change_this_now
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KC_PROXY_HEADERS: xforwarded
       KC_HTTP_ENABLED: "true"
     ports:
