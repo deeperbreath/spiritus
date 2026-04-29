@@ -1,0 +1,53 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: db-mosquitto
+    restart: unless-stopped
+    ports:
+      - "8883:8883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/certs:/etc/mosquitto/certs:ro
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    networks:
+      - deeperbreath
+
+  ingestion-service:
+    build: ./ingestion-service
+    container_name: db-ingestion-service
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 8883
+      MQTT_CA_PATH: /app/certs/ca.crt
+      POSTGRES_HOST: your-existing-postgres-host
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: deeperbreath
+      POSTGRES_USER: deeperbreath_app
+      POSTGRES_PASSWORD: change_this
+    volumes:
+      - ./mosquitto/certs/ca.crt:/app/certs/ca.crt:ro
+    networks:
+      - deeperbreath
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: db-keycloak
+    restart: unless-stopped
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: change_this_now
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    networks:
+      - deeperbreath
+
+networks:
+  deeperbreath:
+    driver: bridge
